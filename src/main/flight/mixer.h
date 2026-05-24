@@ -105,6 +105,10 @@ typedef struct mixerConfig_s {
     uint16_t rpm_limit_d;
     uint16_t rpm_limit_value;
 #endif
+#ifdef USE_CURRENT_LIMITER
+    uint16_t current_limit;
+    uint8_t current_limit_p;
+#endif
 } mixerConfig_t;
 
 PG_DECLARE(mixerConfig_t, mixerConfig);
@@ -115,6 +119,12 @@ PG_DECLARE(mixerConfig_t, mixerConfig);
 #define RPM_LIMIT_ACTIVE mixerConfig()->rpm_limit
 #else
 #define RPM_LIMIT_ACTIVE false
+#endif
+
+#ifdef USE_CURRENT_LIMITER
+#define CURRENT_LIMIT_ACTIVE (mixerConfig()->current_limit > 0)
+#else
+#define CURRENT_LIMIT_ACTIVE false
 #endif
 
 extern const mixer_t mixers[];

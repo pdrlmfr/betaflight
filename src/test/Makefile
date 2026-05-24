@@ -434,6 +434,12 @@ pid_unittest_DEFINES := \
 		USE_FEEDFORWARD= \
 		USE_ADVANCED_TPA= \
 
+current_limiter_unittest_SRC := \
+		$(USER_DIR)/common/maths.c
+
+current_limiter_unittest_DEFINES := \
+		USE_CURRENT_LIMITER=
+
 position_rescue_geometry_unittest_SRC := \
 		$(USER_DIR)/common/maths.c
 

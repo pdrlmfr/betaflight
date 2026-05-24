@@ -443,6 +443,39 @@ static void applyRpmLimiter(mixerRuntime_t *mixer)
 }
 #endif // USE_RPM_LIMIT
 
+#ifdef USE_CURRENT_LIMITER
+#define CURRENT_LIMITER_MIN_THROTTLE_SCALE 0.1f
+#define CURRENT_LIMITER_RECOVERY_RATE      0.5f
+
+static void applyCurrentLimiter(mixerRuntime_t *mixer)
+{
+    const float limitAmps = mixerConfig()->current_limit;
+
+    if (limitAmps <= 0.0f) {
+        mixer->currentLimiterThrottleScale = 1.0f;
+        return;
+    }
+
+    const float currentAmps = getAmperage() / 100.0f;
+    const float error = currentAmps - limitAmps;
+    const float pGain = mixerConfig()->current_limit_p * 0.001f;
+
+    if (error > 0.0f) {
+        mixer->currentLimiterThrottleScale -= error * pGain * pidGetDT();
+    } else {
+        mixer->currentLimiterThrottleScale += CURRENT_LIMITER_RECOVERY_RATE * pidGetDT();
+    }
+
+    mixer->currentLimiterThrottleScale = constrainf(mixer->currentLimiterThrottleScale, CURRENT_LIMITER_MIN_THROTTLE_SCALE, 1.0f);
+    throttle *= mixer->currentLimiterThrottleScale;
+
+    DEBUG_SET(DEBUG_CURRENT_LIMITER, 0, lrintf(currentAmps * 100.0f));
+    DEBUG_SET(DEBUG_CURRENT_LIMITER, 1, lrintf(limitAmps * 100.0f));
+    DEBUG_SET(DEBUG_CURRENT_LIMITER, 2, lrintf(mixer->currentLimiterThrottleScale * 1000.0f));
+    DEBUG_SET(DEBUG_CURRENT_LIMITER, 3, lrintf(throttle * 1000.0f));
+}
+#endif // USE_CURRENT_LIMITER
+
 #ifdef USE_WING
 static float motorOutputRms = 0.0f;
 
@@ -757,6 +790,12 @@ FAST_CODE_NOINLINE void mixTable(timeUs_t currentTimeUs)
 #ifdef USE_RPM_LIMIT
     if (RPM_LIMIT_ACTIVE && useDshotTelemetry && ARMING_FLAG(ARMED)) {
         applyRpmLimiter(&mixerRuntime);
+    }
+#endif
+
+#ifdef USE_CURRENT_LIMITER
+    if (CURRENT_LIMIT_ACTIVE && ARMING_FLAG(ARMED)) {
+        applyCurrentLimiter(&mixerRuntime);
     }
 #endif
 

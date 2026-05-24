@@ -1057,6 +1057,10 @@ const clivalue_t valueTable[] = {
     { "rpm_limit_d",                VAR_UINT16 |  MASTER_VALUE,  .config.minmaxUnsigned = { 0, 100 },        PG_MIXER_CONFIG, offsetof(mixerConfig_t, rpm_limit_d) },
     { "rpm_limit_value",            VAR_UINT16 |  MASTER_VALUE,  .config.minmaxUnsigned = { 1, UINT16_MAX }, PG_MIXER_CONFIG, offsetof(mixerConfig_t, rpm_limit_value) },
 #endif
+#ifdef USE_CURRENT_LIMITER
+    { "current_limit",              VAR_UINT16 |  MASTER_VALUE,  .config.minmaxUnsigned = { 0, 999 },        PG_MIXER_CONFIG, offsetof(mixerConfig_t, current_limit) },
+    { "current_limit_p",            VAR_UINT8  |  MASTER_VALUE,  .config.minmaxUnsigned = { 1, 250 },        PG_MIXER_CONFIG, offsetof(mixerConfig_t, current_limit_p) },
+#endif
 
 // PG_MOTOR_3D_CONFIG
     { "3d_deadband_low",            VAR_UINT16 | MASTER_VALUE, .config.minmaxUnsigned = { PWM_PULSE_MIN, PWM_RANGE_MIDDLE }, PG_MOTOR_3D_CONFIG, offsetof(flight3DConfig_t, deadband3d_low) },

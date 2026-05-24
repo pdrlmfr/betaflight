@@ -63,6 +63,9 @@ typedef struct mixerRuntime_s {
     pt1Filter_t rpmLimiterAverageRpmFilter;
     pt1Filter_t rpmLimiterThrottleScaleOffsetFilter;
 #endif
+#ifdef USE_CURRENT_LIMITER
+    float currentLimiterThrottleScale;
+#endif
     float ezLandingThreshold;
     float ezLandingLimit;
     float ezLandingSpeed;

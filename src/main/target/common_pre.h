@@ -265,6 +265,7 @@
 #define USE_RPM_LIMIT
 #endif
 
+
 #ifdef USE_OSD
 // Dependency for CMS is defined outside this block.
 #define USE_OSD_QUICK_MENU
@@ -359,6 +360,7 @@
 
 #define USE_VIRTUAL_CURRENT_METER
 #define USE_ESC_SENSOR
+#define USE_CURRENT_LIMITER
 #define USE_SERIAL_4WAY_BLHELI_BOOTLOADER
 #define USE_RCDEVICE
 

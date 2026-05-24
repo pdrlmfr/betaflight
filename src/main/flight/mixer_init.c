@@ -75,6 +75,10 @@ void pgResetFn_mixerConfig(mixerConfig_t *mixerConfig)
     mixerConfig->rpm_limit_d = 8;
     mixerConfig->rpm_limit_value = 18000;
 #endif
+#ifdef USE_CURRENT_LIMITER
+    mixerConfig->current_limit = 0;
+    mixerConfig->current_limit_p = 50;
+#endif
 }
 
 PG_REGISTER_ARRAY(motorMixer_t, MAX_SUPPORTED_MOTORS, customMotorMixer, PG_MOTOR_MIXER, 0);
@@ -385,6 +389,10 @@ void mixerInitProfile(void)
     pt1FilterInit(&mixerRuntime.rpmLimiterAverageRpmFilter, pt1FilterGain(6.0f, pidGetDT()));
     pt1FilterInit(&mixerRuntime.rpmLimiterThrottleScaleOffsetFilter, pt1FilterGain(2.0f, pidGetDT()));
     mixerResetRpmLimiter();
+#endif
+
+#ifdef USE_CURRENT_LIMITER
+    mixerRuntime.currentLimiterThrottleScale = 1.0f;
 #endif
 
     mixerRuntime.ezLandingThreshold = 2.0f * currentPidProfile->ez_landing_threshold / 100.0f;
